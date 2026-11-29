@@ -1,1 +1,691 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Attrezzi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d4d33">
+<title>Attrezzi potatura</title>
+<style>
+:root{--verde:#1d4d33;--verde2:#2e6a49;--crema:#f6f1e6;--bordo:#d9cba5;--vino:#7b1e3a;--ar:#e07a1f;--blu:#1d4a8a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--crema);color:#1d2a22;font-size:16px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+input:not([type=date]):not([type=file]),textarea{text-transform:uppercase}
+input::placeholder{text-transform:none}
+.top{background:var(--verde);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.top h1{font-size:20px;margin:0}.top .ver{font-size:11px;opacity:.7}.top .sp{flex:1}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.sync{font-size:13px;font-weight:800;padding:7px 11px;border-radius:18px;border:1.5px solid #ffffff66;background:transparent;color:#fff}
+.sync.ok{background:#2e6a49;border-color:#9fd3b4}.sync.lavora{background:#8a6d00;border-color:#e2c043}.sync.err{background:#7b1e3a;border-color:#ffb3c4}
+.allarme{background:#ffe3e3;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+.nav button{font-size:15px;font-weight:800;padding:9px 14px;border-radius:9px;border:0;background:var(--verde2);color:#fff}
+.nav button.on{background:#fff;color:var(--verde)}
+.wrap{padding:14px 16px;max-width:1500px;margin:0 auto}
+h2{margin:4px 0 10px;font-size:22px}
+.sub{font-size:13px;color:#666}
+.b{font-size:15px;font-weight:800;padding:9px 13px;border-radius:9px;border:1.5px solid var(--bordo);background:#fff;color:#1d2a22}
+.b.p{background:var(--verde);color:#fff;border-color:var(--verde)}
+.b.c{border-color:#c59a00;background:#fff7cf}
+.b.d{background:var(--vino);color:#fff;border-color:var(--vino)}
+.b.s{font-size:13px;padding:5px 9px}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.in{font-size:17px;font-weight:700;padding:9px;border:1.5px solid #bbb;border-radius:9px;width:100%;max-width:100%;box-sizing:border-box;background:#fff;color:#111}
+/* iPhone: la casella data non deve uscire dal bordo */
+input.in[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;min-height:46px;text-align:left}
+input.in[type=date]::-webkit-date-and-time-value{text-align:left}
+label.l{font-size:13px;font-weight:800;display:block;margin:0 0 3px;text-transform:uppercase;letter-spacing:.2px}
+/* gruppi + mattonelle */
+.gruppo{margin:0 0 14px}
+.gtit{background:var(--vino);color:#fff;font-weight:900;padding:9px 14px;border-radius:9px;display:flex;justify-content:space-between;gap:10px;cursor:pointer;user-select:none}
+.gruppo.aperto .gtit{border-radius:9px 9px 0 0}
+.gtit .fr{font-size:13px;opacity:.85;margin-right:6px}
+.tiles{display:none;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;padding:12px;background:#fbf8f1;border:1.5px solid var(--bordo);border-top:0;border-radius:0 0 9px 9px}
+.gruppo.aperto .tiles{display:grid}
+.tile{background:#fff;border:2px solid var(--bordo);border-radius:12px;padding:12px;position:relative}
+.tile .cod{font-size:27px;font-weight:900;color:var(--verde);letter-spacing:.5px;cursor:pointer}
+.tile .mod{font-size:17px;font-weight:800}
+.tile .num{font-size:15px;color:#333}
+.rev{margin-top:8px;font-size:15px;background:#e8f0fb;border:1.5px solid #9db6e0;border-radius:8px;padding:6px 8px;color:#123}
+.rev.no{background:#f4f4f4;border-color:#ddd;color:#777}
+.camp{margin-top:6px;font-size:14px;background:#f3ecdb;border:1px solid var(--bordo);border-radius:7px;padding:5px 7px}
+.camp.on{background:#fff3c4;border-color:#e2c043}
+.ult{margin-top:6px;font-size:14px;background:#eef6ee;border:1px solid #cfe3cf;border-radius:7px;padding:5px 7px}
+.cost{font-size:14px;margin-top:6px}
+.tile .btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.tile .btns .b{white-space:nowrap;font-size:14px;padding:8px 10px}
+.md table.t th{position:static}
+.av{position:absolute;top:10px;right:10px;font-size:11px;font-weight:900;background:#ffe3cc;color:#7a2e00;border:1.5px solid var(--ar);border-radius:10px;padding:2px 8px}
+/* scheda */
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.box{background:#fff;border:1.5px solid var(--bordo);border-radius:10px;padding:8px 12px}
+.box .k{font-size:12px;font-weight:800;color:#666;text-transform:uppercase}.box .v{font-size:22px;font-weight:900}
+table.t{width:100%;border-collapse:collapse;background:#fff;border:1.5px solid var(--bordo)}
+table.t th{background:#efe7d4;text-align:left;font-size:13px;padding:8px;position:sticky;top:54px}
+table.t td{padding:8px;border-top:1px solid #eee;font-size:15px;vertical-align:top}
+tr.cp td{background:#fbf6e6}
+.mono{font-family:ui-monospace,Consolas,monospace;font-weight:800}
+.tot{font-weight:900;text-align:right;white-space:nowrap}
+.ric{font-size:14px;line-height:1.5}
+/* modale */
+.mb{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-start;justify-content:center;z-index:100;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom))}
+.md,.md *{box-sizing:border-box}.g4>div{min-width:0}
+.md{background:#fff;border-radius:14px;max-width:1000px;width:100%;padding:14px 16px;box-shadow:0 10px 30px #0004}
+.md h2{margin-top:0}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.righe td{vertical-align:middle}
+.righe select.in{font-size:16px}
+.az{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.az .sp{flex:1}
+.notice{background:#fffbe6;border:1.5px dashed #e2c043;border-radius:10px;padding:12px;font-size:16px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;margin:2px;border-radius:12px;background:#f3ecdb;border:1px solid var(--bordo)}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.m-only{display:none}
+.chk label{display:flex;gap:6px;align-items:center;font-size:15px;font-weight:700;border:1.5px solid var(--bordo);border-radius:9px;padding:6px 10px;background:#fff}
+@media (max-width:640px){
+  .tiles{grid-template-columns:1fr}
+  table.t th{top:96px}
+  .hide-m{display:none}
+  .mb{padding-left:6px;padding-right:6px}
+  .md{padding:12px}
+  /* righe della manutenzione: una scheda per voce invece della tabella larga */
+  table.righe{border:0;background:transparent}
+  table.righe thead{display:none}
+  table.righe tr{display:grid;grid-template-columns:1fr 1fr 1fr 48px;gap:6px 8px;align-items:end;background:#fff;border:1.5px solid var(--bordo);border-radius:10px;padding:8px;margin-bottom:8px}
+  table.righe td{border:0;padding:0;min-width:0}
+  table.righe td.r-des{grid-column:1/-1}
+  table.righe td.r-cod{grid-column:1/-1;font-size:13px}
+  table.righe td.r-cod:empty{display:none}
+  .m-only{display:inline}
+  table.righe td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:800;color:#555;margin-bottom:2px}
+  table.righe td.tot{text-align:left;font-size:17px;padding-bottom:10px}
+  table.righe td.r-x .b{width:100%;min-height:44px;font-size:18px}
+  .md .az .sp{display:none}
+}
+@media print{
+  .top,.noprint{display:none!important}
+  body{background:#fff}
+  table.t th{position:static}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>✂️ Attrezzi potatura</h1><span class="ver">1.4</span>
+  <span class="sp"></span>
+  <button id="syncBtn" class="sync" onclick="syncClic()" title="allineamento con il foglio Google"><span id="syncTxt">Solo su questo dispositivo</span></button>
+  <div class="nav">
+    <button id="nAtt" onclick="vai('attrezzi')">Attrezzi</button>
+    <button id="nRic" onclick="vai('ricambi')">Ricambi</button>
+    <button id="nDati" onclick="vai('dati')">Dati</button>
+  </div>
+</div>
+<div class="wrap" id="main"></div>
+<div id="modale"></div>
 
+<script>
+/* ================= DATI =================
+   Tutto in un solo oggetto salvato nel browser. Backup/ripristino dalla pagina Dati. */
+const KEY='attrezzi_potatura_v1';
+const TIPI_BASE=['FORBICI PELLENC','FORBICI INFACO','MOTOSEGHE ELETTRICHE','MOTOSEGHE A SCOPPIO'];
+const LAVORI_BASE=['REVISIONE TOTALE','AFFILATURA LAMA','PULIZIA','INGRASSAGGIO','CONTROLLO BATTERIA'];
+let S;
+function nuovoId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function carica(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  S=d&&typeof d==='object'?d:{};
+  S.attrezzi=S.attrezzi||[]; S.eventi=S.eventi||[]; S.ricambi=S.ricambi||[];
+  S.tipi=S.tipi||TIPI_BASE.slice(); S.operatori=S.operatori||[]; S.chiusi=S.chiusi||{};
+  if(!S.lavoriFatti){ // una volta sola: i lavori senza pezzo
+    LAVORI_BASE.forEach(n=>{ if(!S.ricambi.some(r=>r.lavoro&&U(r.descr)===U(n)))S.ricambi.push({id:'LAV-'+U(n),upd:1,lavoro:true,codice:'',descr:n,per:[],prezzo:'',fornitore:'',dataPrezzo:'',storico:[]}); });
+    S.lavoriFatti=true; salva();
+  }
+  if(!S.maiuscolo){ // v1.1: tutto in maiuscolo, una volta sola anche per quello gia' scritto
+    const M=v=>v==null?v:U(v);
+    S.tipi=S.tipi.map(M); S.operatori=[...new Set(S.operatori.map(M))];
+    S.attrezzi.forEach(a=>{ ['tipo','codice','modello','numero','matricola','note'].forEach(k=>a[k]=M(a[k])); });
+    S.ricambi.forEach(r=>{ ['codice','descr','fornitore'].forEach(k=>r[k]=M(r[k])); r.per=(r.per||[]).map(M); });
+    S.eventi.forEach(e=>{ e.chi=M(e.chi); e.note=M(e.note); (e.righe||[]).forEach(r=>{ r.descr=M(r.descr); r.codice=M(r.codice); }); });
+    const ch={}; Object.keys(S.chiusi||{}).forEach(k=>ch[U(k)]=S.chiusi[k]); S.chiusi=ch;
+    S.ultimoOp=M(S.ultimoOp); S.maiuscolo=true; salva();
+  }
+  if(!S.v13){ // 1.3: pronto per allinearsi con il foglio Google
+    S.cancellati=S.cancellati||{};
+    // i lavori di serie hanno lo stesso codice su tutti i dispositivi, cosi' non si doppiano
+    S.ricambi.forEach(r=>{ if(r.lavoro&&LAVORI_BASE.includes(U(r.descr))&&r.id!=='LAV-'+U(r.descr)){ const vecchio=r.id, nuovo='LAV-'+U(r.descr);
+        S.eventi.forEach(e=>(e.righe||[]).forEach(x=>{ if(x.rid===vecchio)x.rid=nuovo; })); r.id=nuovo; } });
+    const visti={}; S.ricambi=S.ricambi.filter(r=>{ if(visti[r.id])return false; visti[r.id]=1; return true; });
+    ['attrezzi','eventi','ricambi'].forEach(k=>S[k].forEach(x=>{ if(!x.upd)x.upd=1; }));
+    S.tipiUpd=S.tipiUpd||1; S.operatoriUpd=S.operatoriUpd||1;
+    S.v13=true; salva();
+  }
+  S.cancellati=S.cancellati||{};
+}
+function tocca(x){ x.upd=Date.now(); return x; }
+function cancella(k,id){ S[k]=S[k].filter(x=>x.id!==id); S.cancellati[id]=Date.now(); }
+function salvaLocale(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ alert('Non riesco a salvare nel browser: fai subito un backup dalla pagina Dati.'); } }
+function salva(){ salvaLocale(); pianificaSync(); }
+/* ================= UTILITA' ================= */
+const U=v=>String(v==null?'':v).trim().toUpperCase();
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function num(v){ const t=String(v==null?'':v).trim().replace(/\./g,'').replace(',','.'); if(t==='')return null; const x=Number(t); return isFinite(x)?x:null; }
+function numP(v){ const t=String(v==null?'':v).trim().replace(',','.'); if(t==='')return null; const x=Number(t); return isFinite(x)?x:null; }
+function euro(x){ return '€ '+(Number(x)||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function oggi(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dIT(s){ if(!s)return ''; const p=String(s).slice(0,10).split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s; }
+function oreTxt(o){ const x=numP(o); return x==null?'':(x.toLocaleString('it-IT',{maximumFractionDigits:1})+' ore'); }
+const att=id=>S.attrezzi.find(a=>a.id===id);
+const ric=id=>S.ricambi.find(r=>r.id===id);
+function eventiDi(id){ return S.eventi.filter(e=>e.attrezzoId===id).sort((a,b)=>(String(b.data)+(b.ts||'')).localeCompare(String(a.data)+(a.ts||''))); }
+function isRev(riga){ return U(riga.descr)==='REVISIONE TOTALE'; }
+function totEv(e){ return (e.righe||[]).reduce((s,r)=>s+(numP(r.qta)||0)*(numP(r.prezzo)||0),0); }
+function ultimaRev(id){ return eventiDi(id).find(e=>e.tipo==='man'&&(e.righe||[]).some(isRev)); }
+function campagne(id){ return eventiDi(id).filter(e=>e.tipo==='inizio'||e.tipo==='fine'); }
+function inCampagna(id){ const c=campagne(id)[0]; return c&&c.tipo==='inizio'?c:null; }
+function ultimaFine(id){ return eventiDi(id).find(e=>e.tipo==='fine'); }
+function inizioPrima(id,fine){ return eventiDi(id).filter(e=>e.tipo==='inizio'&&(String(e.data)+(e.ts||''))<(String(fine.data)+(fine.ts||''))).sort((a,b)=>(String(b.data)+(b.ts||'')).localeCompare(String(a.data)+(a.ts||'')))[0]; }
+function revDaFare(id){
+  const f=ultimaFine(id); if(!f)return false;
+  const r=ultimaRev(id); return !r||(String(r.data)+(r.ts||''))<(String(f.data)+(f.ts||''));
+}
+function spesa(id,anno){ return S.eventi.filter(e=>e.attrezzoId===id&&e.tipo==='man'&&(!anno||String(e.data).slice(0,4)===String(anno))).reduce((s,e)=>s+totEv(e),0); }
+function descrEv(e){
+  if(e.tipo==='inizio')return '▶ Inizio campagna';
+  if(e.tipo==='fine')return '■ Fine campagna';
+  return (e.righe||[]).map(r=>r.descr).filter(Boolean).join(' · ')||'manutenzione';
+}
+/* ================= NAVIGAZIONE ================= */
+let pagina='attrezzi', schedaId=null, cercaRic='';
+function vai(p,id){
+  pagina=p; schedaId=id||null;
+  try{ localStorage.setItem('ap_pagina',p); }catch(e){}
+  ['nAtt','nRic','nDati'].forEach(x=>document.getElementById(x).classList.remove('on'));
+  document.getElementById({attrezzi:'nAtt',scheda:'nAtt',ricambi:'nRic',dati:'nDati'}[p]).classList.add('on');
+  if(p==='attrezzi')pAttrezzi(); else if(p==='scheda')pScheda(); else if(p==='ricambi')pRicambi(); else pDati();
+  window.scrollTo(0,0);
+}
+function ridisegna(){ if(pagina==='scheda')pScheda(); else if(pagina==='ricambi')pRicambi(); else if(pagina==='dati')pDati(); else pAttrezzi(); }
+/* ================= PAGINA ATTREZZI ================= */
+function pAttrezzi(){
+  const anno=new Date().getFullYear();
+  const gruppi={}; S.tipi.forEach(t=>gruppi[t]=[]);
+  S.attrezzi.filter(a=>!a.archiviato).forEach(a=>{ (gruppi[a.tipo]=gruppi[a.tipo]||[]).push(a); });
+  let h=`<div class="barra"><h2 style="margin:0;flex:1">Attrezzi</h2><button class="b p" onclick="mAttrezzo()">+ Nuovo attrezzo</button></div>`;
+  if(!S.attrezzi.length)h+=`<div class="notice">Non hai ancora inserito attrezzi. Premi <b>+ Nuovo attrezzo</b> e scrivi codice, modello, numero interno e matricola.<br><br>Poi in <b>Ricambi</b> inserisci i pezzi con codice e prezzo: li sceglierai dalla tendina quando registri una manutenzione.</div>`;
+  Object.keys(gruppi).forEach(t=>{
+    const l=gruppi[t].sort((a,b)=>String(a.codice).localeCompare(String(b.codice),'it',{numeric:true}));
+    if(!l.length)return;
+    const sp=l.reduce((s,a)=>s+spesa(a.id,anno),0), aperto=!S.chiusi[t];
+    h+=`<div class="gruppo${aperto?' aperto':''}"><div class="gtit" onclick="gruppoApri('${esc(t).replace(/'/g,"\\'")}')"><span><span class="fr">${aperto?'▼':'▶'}</span>${esc(U(t))}</span><span>${l.length} ${l.length===1?'attrezzo':'attrezzi'} · spesa ${anno} ${euro(sp)}</span></div><div class="tiles">${l.map(a=>tile(a,anno)).join('')}</div></div>`;
+  });
+  const arch=S.attrezzi.filter(a=>a.archiviato);
+  if(arch.length)h+=`<details class="noprint" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">Attrezzi dismessi (${arch.length})</summary><div style="margin-top:8px">${arch.map(a=>`<span class="chip" style="cursor:pointer" onclick="vai('scheda','${a.id}')">${esc(a.codice)} · ${esc(a.modello)}</span>`).join('')}</div></details>`;
+  document.getElementById('main').innerHTML=h;
+}
+function gruppoApri(t){ S.chiusi[t]=!S.chiusi[t]; salvaLocale(); pAttrezzi(); }
+function tile(a,anno){
+  const r=ultimaRev(a.id), c=inCampagna(a.id), f=ultimaFine(a.id);
+  const ultM=eventiDi(a.id).find(e=>e.tipo==='man');
+  let camp='';
+  if(c)camp=`<div class="camp on">▶ Campagna in corso dal <b>${dIT(c.data)}</b>${numP(c.ore)!=null?' a '+esc(oreTxt(c.ore)):''}</div>`;
+  else if(f){ const i=inizioPrima(a.id,f); const lav=(i&&numP(i.ore)!=null&&numP(f.ore)!=null)?numP(f.ore)-numP(i.ore):null;
+    camp=`<div class="camp">Ultima campagna: ${lav!=null?'<b>'+esc(oreTxt(lav))+'</b> ':''}(${i?dIT(i.data)+' → ':''}${dIT(f.data)})</div>`; }
+  return `<div class="tile">${revDaFare(a.id)?'<span class="av">REVISIONE DA FARE</span>':''}
+    <div class="cod" onclick="vai('scheda','${a.id}')">${esc(a.codice)}</div>
+    <div class="mod">${esc(a.modello)}</div>
+    <div class="num">N° interno <b>${esc(a.numero||'—')}</b> · Matricola <b>${esc(a.matricola||'—')}</b></div>
+    ${r?`<div class="rev">🔧 Revisione totale: <b>${dIT(r.data)}</b>${numP(r.ore)!=null?' · <b>'+esc(oreTxt(r.ore))+'</b>':''}</div>`:'<div class="rev no">🔧 Revisione totale: non ancora registrata</div>'}
+    ${camp}
+    ${ultM?`<div class="ult">Ultima manutenzione: <b>${dIT(ultM.data)}</b> · ${esc(descrEv(ultM))}</div>`:''}
+    <div class="cost">Spesa ${anno}: <b>${euro(spesa(a.id,anno))}</b></div>
+    <div class="btns"><button class="b p" onclick="mMan('${a.id}')">+ Manutenzione</button><button class="b c" onclick="mCamp('${a.id}')">${c?'■ Fine campagna':'▶ Inizio campagna'}</button><button class="b" onclick="vai('scheda','${a.id}')">Scheda</button></div></div>`;
+}
+/* ================= SCHEDA ATTREZZO ================= */
+function pScheda(){
+  const a=att(schedaId); if(!a){ vai('attrezzi'); return; }
+  const anno=new Date().getFullYear(), r=ultimaRev(a.id), c=inCampagna(a.id);
+  const ev=eventiDi(a.id);
+  let h=`<div class="barra noprint"><button class="b" onclick="vai('attrezzi')">← Attrezzi</button></div>
+   <h2>${esc(a.codice)} · ${esc(a.modello)} · n° interno ${esc(a.numero||'—')} · matricola ${esc(a.matricola||'—')}${a.archiviato?' <span class="chip">DISMESSO</span>':''}</h2>
+   ${r?`<div class="rev" style="display:inline-block;margin:0 0 10px">🔧 Ultima revisione totale: <b>${dIT(r.data)}</b>${numP(r.ore)!=null?' · <b>'+esc(oreTxt(r.ore))+'</b>':''}</div>`:''}
+   <div class="boxes"><div class="box"><div class="k">Codice</div><div class="v">${esc(a.codice)}</div></div>
+     <div class="box"><div class="k">Modello</div><div class="v">${esc(a.modello)}</div></div>
+     <div class="box"><div class="k">N° interno</div><div class="v">${esc(a.numero||'—')}</div></div>
+     <div class="box"><div class="k">Matricola</div><div class="v">${esc(a.matricola||'—')}</div></div>
+     <div class="box"><div class="k">Spesa ${anno} / totale</div><div class="v">${euro(spesa(a.id,anno))} <span style="font-size:15px;color:#666">/ ${euro(spesa(a.id))}</span></div></div></div>
+   ${a.note?`<div class="sub" style="font-size:15px;margin-bottom:10px">Note: ${esc(a.note)}</div>`:''}
+   <div class="barra noprint"><button class="b p" style="font-size:16px" onclick="mMan('${a.id}')">+ Manutenzione</button>
+     <button class="b c" style="font-size:16px" onclick="mCamp('${a.id}')">${c?'■ Fine campagna':'▶ Inizio campagna'}</button>
+     <button class="b" onclick="window.print()">🖨 Stampa scheda</button><button class="b" onclick="mAttrezzo('${a.id}')">Modifica attrezzo</button></div>`;
+  if(!ev.length)h+=`<div class="notice">Nessuna registrazione. Premi <b>+ Manutenzione</b> o <b>▶ Inizio campagna</b>.</div>`;
+  else h+=`<table class="t"><thead><tr><th style="width:110px">Data</th><th style="width:80px">Ore</th><th>Cosa hai fatto e cambiato (codice · q.tà · prezzo)</th><th style="width:110px">Chi</th><th style="width:100px;text-align:right">Costo</th><th class="noprint" style="width:70px"></th></tr></thead><tbody>${ev.map(e=>rigaEv(a,e)).join('')}</tbody></table>`;
+  document.getElementById('main').innerHTML=h;
+}
+function rigaEv(a,e){
+  const ore=numP(e.ore)!=null?'<b>'+esc(String(e.ore).replace('.',','))+'</b>':'<span style="color:#aaa">—</span>';
+  const az=`<td class="noprint"><button class="b s" onclick="${e.tipo==='man'?`mMan('${a.id}','${e.id}')`:`mCamp('${a.id}','${e.id}')`}">Modifica</button></td>`;
+  if(e.tipo!=='man'){
+    let x='';
+    if(e.tipo==='fine'){ const i=inizioPrima(a.id,e); if(i&&numP(i.ore)!=null&&numP(e.ore)!=null)x=` · lavorate <b>${esc(oreTxt(numP(e.ore)-numP(i.ore)))}</b> (dal ${dIT(i.data)})`; }
+    return `<tr class="cp"><td><b>${dIT(e.data)}</b></td><td>${ore}</td><td><b>${descrEv(e)}</b>${x}${e.note?' · '+esc(e.note):''}</td><td>${esc(e.chi||'')}</td><td></td>${az}</tr>`;
+  }
+  const righe=(e.righe||[]).map(r=>{ const p=numP(r.prezzo);
+    if(!r.codice&&!p)return `<b>${esc(r.descr)}</b>`;
+    return `${r.codice?`<span class="mono">${esc(r.codice)}</span> `:''}${esc(r.descr)} · ${esc(String(r.qta||1).replace('.',','))} × ${euro(p||0)}`; }).join('<br>');
+  return `<tr><td><b>${dIT(e.data)}</b></td><td>${ore}</td><td class="ric">${righe}${e.note?`<br><i>${esc(e.note)}</i>`:''}</td><td>${esc(e.chi||'')}</td><td class="tot">${euro(totEv(e))}</td>${az}</tr>`;
+}
+/* ================= MODALE ================= */
+function apriM(html){ document.getElementById('modale').innerHTML=`<div class="mb" onclick="if(event.target===this)chiudiM()"><div class="md">${html}</div></div>`; }
+function chiudiM(){ document.getElementById('modale').innerHTML=''; }
+function opList(){ return `<datalist id="dlOp">${S.operatori.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`; }
+function ricordaOp(n){ n=U(n); if(n&&!S.operatori.some(o=>U(o)===U(n))){ S.operatori.push(n); S.operatoriUpd=Date.now(); } }
+/* ---- attrezzo ---- */
+function mAttrezzo(id){
+  const a=id?att(id):{tipo:S.tipi[0],codice:'',modello:'',numero:'',matricola:'',note:''};
+  const modelli=[...new Set(S.attrezzi.map(x=>x.modello).filter(Boolean))];
+  apriM(`<h2>${id?'Modifica attrezzo':'Nuovo attrezzo'}</h2>
+   <div class="g4">
+    <div><label class="l">Tipo</label><select id="aTipo" class="in">${S.tipi.map(t=>`<option${t===a.tipo?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
+    <div><label class="l">Codice</label><input id="aCod" class="in" value="${esc(a.codice)}" placeholder="es. PEL-01" style="font-size:20px"></div>
+    <div><label class="l">Modello</label><input id="aMod" class="in" list="dlMod" value="${esc(a.modello)}" placeholder="es. Pellenc Vinion"><datalist id="dlMod">${modelli.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div>
+    <div><label class="l">N° interno</label><input id="aNum" class="in" value="${esc(a.numero)}" placeholder="es. 1"></div>
+    <div><label class="l">Matricola</label><input id="aMat" class="in" value="${esc(a.matricola)}" placeholder="numero di serie"></div>
+   </div>
+   <label class="l" style="margin-top:10px">Note</label><input id="aNote" class="in" style="font-weight:500" value="${esc(a.note||'')}" placeholder="facoltative (es. batteria abbinata)">
+   <div class="az">${id?`<button class="b d" onclick="dismetti('${id}')">${a.archiviato?'Rimetti in uso':'Dismetti'}</button>`:''}<span class="sp"></span><button class="b" onclick="chiudiM()">Annulla</button><button class="b p" style="font-size:17px" onclick="salvaAttrezzo('${id||''}')">💾 Salva</button></div>`);
+  setTimeout(()=>{ const e=document.getElementById(id?'aMod':'aCod'); if(e)e.focus(); },30);
+}
+function salvaAttrezzo(id){
+  const v=x=>document.getElementById(x).value.trim();
+  const o={tipo:v('aTipo'),codice:U(v('aCod')),modello:U(v('aMod')),numero:U(v('aNum')),matricola:U(v('aMat')),note:U(v('aNote'))};
+  if(!o.codice){ alert('Scrivi il codice (es. PEL-01).'); return; }
+  if(!o.modello){ alert('Scrivi il modello.'); return; }
+  if(S.attrezzi.some(x=>x.id!==id&&U(x.codice)===o.codice)){ alert('Il codice '+o.codice+' esiste già.'); return; }
+  if(id)tocca(Object.assign(att(id),o)); else S.attrezzi.push(tocca(Object.assign({id:nuovoId()},o)));
+  salva(); chiudiM(); ridisegna();
+}
+function dismetti(id){
+  const a=att(id); if(!a.archiviato&&!confirm('Dismetto '+a.codice+'? Non compare più tra le mattonelle, ma lo storico resta (lo trovi in fondo, «Attrezzi dismessi»).'))return;
+  a.archiviato=!a.archiviato; tocca(a); salva(); chiudiM(); vai('attrezzi');
+}
+/* ---- campagna ---- */
+function mCamp(aid,eid){
+  const a=att(aid); const e=eid?S.eventi.find(x=>x.id===eid):null;
+  const tipo=e?e.tipo:(inCampagna(aid)?'fine':'inizio');
+  const ult=eventiDi(aid).find(x=>numP(x.ore)!=null);
+  apriM(`<h2>${tipo==='inizio'?'▶ Inizio campagna':'■ Fine campagna'} · ${esc(a.codice)} ${esc(a.modello)}</h2>
+   <div class="g4"><div><label class="l">Data</label><input id="cData" type="date" class="in" value="${esc(e?e.data:oggi())}"></div>
+    <div><label class="l">Ore macchina</label><input id="cOre" class="in" inputmode="decimal" style="font-size:22px;background:#e8f0fb;border-color:#9db6e0" value="${esc(e?(e.ore||''):'')}" placeholder="${ult?'ultime: '+esc(String(ult.ore)):'es. 412'}"></div>
+    <div><label class="l">Chi</label><input id="cChi" class="in" list="dlOp" value="${esc(e?(e.chi||''):(S.ultimoOp||''))}">${opList()}</div>
+    <div><label class="l">Note</label><input id="cNote" class="in" style="font-weight:500" value="${esc(e?(e.note||''):'')}" placeholder="facoltative"></div></div>
+   <div class="az">${e?`<button class="b d" onclick="eliminaEv('${e.id}')">Elimina</button>`:''}<span class="sp"></span><button class="b" onclick="chiudiM()">Annulla</button><button class="b p" style="font-size:17px" onclick="salvaCamp('${aid}','${eid||''}','${tipo}')">💾 Salva</button></div>`);
+  setTimeout(()=>{ const x=document.getElementById('cOre'); if(x)x.focus(); },30);
+}
+function salvaCamp(aid,eid,tipo){
+  const v=x=>document.getElementById(x).value.trim();
+  const o={data:v('cData'),ore:v('cOre').replace(',','.'),chi:U(v('cChi')),note:U(v('cNote'))};
+  if(!o.data){ alert('Scrivi la data.'); return; }
+  if(o.ore===''||numP(o.ore)==null){ alert('Scrivi le ore della macchina.'); return; }
+  ricordaOp(o.chi); S.ultimoOp=o.chi;
+  if(eid)tocca(Object.assign(S.eventi.find(x=>x.id===eid),o));
+  else S.eventi.push(tocca(Object.assign({id:nuovoId(),attrezzoId:aid,tipo,ts:new Date().toISOString()},o)));
+  salva(); chiudiM(); ridisegna();
+}
+function eliminaEv(eid){ if(!confirm('Elimino questa registrazione?'))return; cancella('eventi',eid); salva(); chiudiM(); ridisegna(); }
+/* ---- manutenzione ---- */
+let bozza=null;
+function voci(a){ // ricambi adatti a quel modello + lavori
+  return S.ricambi.filter(r=>r.lavoro||!(r.per||[]).length||(r.per||[]).some(m=>U(m)===U(a.modello)))
+    .sort((x,y)=>(x.lavoro===y.lavoro?0:(x.lavoro?-1:1))||String(x.descr).localeCompare(String(y.descr),'it'));
+}
+function mMan(aid,eid){
+  const a=att(aid); const e=eid?S.eventi.find(x=>x.id===eid):null;
+  bozza={aid,eid:eid||'',data:e?e.data:oggi(),ore:e?(e.ore||''):'',chi:e?(e.chi||''):(S.ultimoOp||''),note:e?(e.note||''):'',
+    righe:e?(e.righe||[]).map(r=>Object.assign({},r)):[{rid:'',descr:'',codice:'',qta:1,prezzo:''}]};
+  disegnaMan();
+}
+function leggiTesta(){ if(!bozza)return; const g=x=>{ const e=document.getElementById(x); return e?e.value:undefined; };
+  ['data','ore','chi','note'].forEach(k=>{ const v=g('m'+k); if(v!==undefined)bozza[k]=v; }); }
+function disegnaMan(){
+  const a=att(bozza.aid), lv=voci(a);
+  const conRev=bozza.righe.some(isRev);
+  const tot=bozza.righe.reduce((s,r)=>s+(numP(r.qta)||0)*(numP(r.prezzo)||0),0);
+  const opz=sel=>`<option value="">— scegli —</option><optgroup label="Lavori">${lv.filter(r=>r.lavoro).map(r=>`<option value="${r.id}"${r.id===sel?' selected':''}>${esc(r.descr)}</option>`).join('')}</optgroup><optgroup label="Ricambi">${lv.filter(r=>!r.lavoro).map(r=>`<option value="${r.id}"${r.id===sel?' selected':''}>${esc(r.descr)}${r.codice?' ('+esc(r.codice)+')':''}</option>`).join('')}</optgroup>`;
+  apriM(`<h2>${bozza.eid?'Modifica manutenzione':'+ Manutenzione'} · ${esc(a.codice)} ${esc(a.modello)}</h2>
+   <div class="g4">
+    <div><label class="l">Data</label><input id="mdata" type="date" class="in" value="${esc(bozza.data)}"></div>
+    ${conRev?`<div><label class="l" style="color:var(--blu)">Ore macchina (revisione totale)</label><input id="more" class="in" inputmode="decimal" style="font-size:22px;background:#e8f0fb;border-color:#9db6e0" value="${esc(bozza.ore)}" placeholder="es. 412"></div>`:''}
+    <div><label class="l">Chi l'ha fatta</label><input id="mchi" class="in" list="dlOp" value="${esc(bozza.chi)}">${opList()}</div>
+    <div><label class="l">Note</label><input id="mnote" class="in" style="font-weight:500" value="${esc(bozza.note)}" placeholder="facoltative"></div>
+   </div>
+   <label class="l" style="margin-top:12px;font-size:14px">Cosa hai fatto e cambiato <span style="font-weight:500;text-transform:none">(una riga per voce: codice e prezzo arrivano dal catalogo; il prezzo lo puoi correggere)</span></label>
+   <div style="overflow-x:auto"><table class="t righe"><thead><tr><th>Descrizione</th><th style="width:140px">Codice</th><th style="width:80px">Q.tà</th><th style="width:110px">Prezzo €</th><th style="width:110px;text-align:right">Totale</th><th style="width:44px"></th></tr></thead><tbody>
+   ${bozza.righe.map((r,i)=>{ const lavoro=r.rid&&ric(r.rid)&&ric(r.rid).lavoro;
+     return `<tr><td class="r-des"><select class="in" onchange="rigaScegli(${i},this.value)">${opz(r.rid)}</select>${r.rid&&!ric(r.rid)?`<div class="sub">${esc(r.descr)} (non più in catalogo)</div>`:''}</td>
+      <td class="mono r-cod">${r.codice?'<span class="m-only">COD. </span>'+esc(r.codice):''}</td>
+      <td${lavoro?'':' data-l="Q.TÀ"'}>${lavoro?'':`<input class="in" inputmode="decimal" value="${esc(String(r.qta??1).replace('.',','))}" onchange="rigaSet(${i},'qta',this.value)">`}</td>
+      <td${lavoro?'':' data-l="PREZZO €"'}>${lavoro?'<span class="sub">lavoro</span>':`<input class="in" inputmode="decimal" value="${esc(String(r.prezzo??'').replace('.',','))}" onchange="rigaSet(${i},'prezzo',this.value)">`}</td>
+      <td class="tot" data-l="TOTALE">${lavoro?'—':euro((numP(r.qta)||0)*(numP(r.prezzo)||0))}</td>
+      <td class="r-x"><button class="b s" onclick="rigaTogli(${i})" title="togli la riga">✕</button></td></tr>`; }).join('')}
+   </tbody></table></div>
+   <div class="az"><button class="b" onclick="rigaAgg()" style="font-size:16px">+ Riga</button>
+     <span class="sub">Manca un pezzo? Aggiungilo in <b>Ricambi</b> e torna qui.</span><span class="sp"></span>
+     <span style="font-size:21px;font-weight:900">Totale ${euro(tot)}</span></div>
+   <div class="az">${bozza.eid?`<button class="b d" onclick="eliminaEv('${bozza.eid}')">Elimina</button>`:''}<span class="sp"></span><button class="b" onclick="chiudiM()">Annulla</button><button class="b p" style="font-size:18px;padding:11px 22px" onclick="salvaMan()">💾 Registra</button></div>`);
+}
+function rigaScegli(i,rid){
+  leggiTesta(); const r=bozza.righe[i], c=ric(rid);
+  if(!c){ Object.assign(r,{rid:'',descr:'',codice:'',prezzo:''}); }
+  else Object.assign(r,{rid,descr:c.descr,codice:c.codice||'',prezzo:c.lavoro?'':(c.prezzo??''),qta:c.lavoro?1:(r.qta||1)});
+  if(i===bozza.righe.length-1&&rid)bozza.righe.push({rid:'',descr:'',codice:'',qta:1,prezzo:''});
+  disegnaMan();
+}
+function rigaSet(i,k,v){ leggiTesta(); bozza.righe[i][k]=String(v).replace(',','.'); disegnaMan(); }
+function rigaAgg(){ leggiTesta(); bozza.righe.push({rid:'',descr:'',codice:'',qta:1,prezzo:''}); disegnaMan(); }
+function rigaTogli(i){ leggiTesta(); bozza.righe.splice(i,1); if(!bozza.righe.length)bozza.righe.push({rid:'',descr:'',codice:'',qta:1,prezzo:''}); disegnaMan(); }
+function salvaMan(){
+  leggiTesta();
+  const righe=bozza.righe.filter(r=>r.descr);
+  if(!bozza.data){ alert('Scrivi la data.'); return; }
+  if(!righe.length){ alert('Scegli almeno una voce dalla tendina.'); return; }
+  const conRev=righe.some(isRev);
+  if(conRev&&(String(bozza.ore).trim()===''||numP(String(bozza.ore).replace(',','.'))==null)){ alert('Con la revisione totale scrivi anche le ore della macchina.'); const e=document.getElementById('more'); if(e)e.focus(); return; }
+  const o={data:bozza.data,ore:conRev?String(bozza.ore).replace(',','.'):'',chi:U(bozza.chi),note:U(bozza.note),righe};
+  ricordaOp(o.chi); S.ultimoOp=o.chi;
+  if(bozza.eid)tocca(Object.assign(S.eventi.find(x=>x.id===bozza.eid),o));
+  else S.eventi.push(tocca(Object.assign({id:nuovoId(),attrezzoId:bozza.aid,tipo:'man',ts:new Date().toISOString()},o)));
+  salva(); chiudiM(); bozza=null; ridisegna();
+}
+/* ================= RICAMBI ================= */
+function pRicambi(){
+  const q=U(cercaRic);
+  const l=S.ricambi.filter(r=>!q||U(r.codice).includes(q)||U(r.descr).includes(q)||(r.per||[]).some(m=>U(m).includes(q)))
+    .sort((x,y)=>(x.lavoro===y.lavoro?0:(x.lavoro?1:-1))||String(x.descr).localeCompare(String(y.descr),'it'));
+  const pezzi=l.filter(r=>!r.lavoro), lavori=l.filter(r=>r.lavoro);
+  let h=`<div class="barra"><h2 style="margin:0;flex:1">Catalogo ricambi</h2>
+    <button class="b p" onclick="mRic()">+ Nuovo ricambio</button><button class="b" onclick="mRic('',true)">+ Nuovo lavoro</button><button class="b" onclick="stampaListino()">🖨 Lista per il rivenditore</button></div>
+   <div class="barra noprint"><input class="in" id="rCerca" style="max-width:460px" placeholder="🔍 Cerca codice, descrizione o modello" value="${esc(cercaRic)}" oninput="cercaRic=this.value;clearTimeout(window._rt);window._rt=setTimeout(()=>{pRicambi();const e=document.getElementById('rCerca');e.focus();e.setSelectionRange(e.value.length,e.value.length);},250)"></div>`;
+  h+=pezzi.length?`<table class="t"><thead><tr><th style="width:150px">Codice</th><th>Descrizione</th><th>Va bene per</th><th style="width:110px">Prezzo</th><th class="hide-m">Fornitore</th><th style="width:150px">Prezzo del</th><th class="noprint" style="width:70px"></th></tr></thead><tbody>${pezzi.map(r=>{
+     const prev=(r.storico||[]).slice(-1)[0];
+     return `<tr><td class="mono">${esc(r.codice||'—')}</td><td><b>${esc(r.descr)}</b></td><td>${(r.per||[]).length?(r.per||[]).map(m=>`<span class="chip">${esc(m)}</span>`).join(''):'<span class="sub">tutti</span>'}</td>
+       <td><b>${numP(r.prezzo)!=null?euro(numP(r.prezzo)):'—'}</b></td><td class="hide-m">${esc(r.fornitore||'')}</td><td>${dIT(r.dataPrezzo)}${prev?`<div class="sub">prima ${euro(prev.prezzo)} (${dIT(prev.data)})</div>`:''}</td>
+       <td class="noprint"><button class="b s" onclick="mRic('${r.id}')">Modifica</button></td></tr>`; }).join('')}</tbody></table>`
+     :`<div class="notice">${q?'Nessun ricambio trovato.':'Nessun ricambio ancora. Premi <b>+ Nuovo ricambio</b>: codice, descrizione (es. Guscio inferiore Vinion), modelli su cui va bene e prezzo.'}</div>`;
+  if(lavori.length)h+=`<h3 style="margin:16px 0 6px">Lavori senza pezzo <span class="sub">(compaiono nella tendina, senza prezzo)</span></h3><div>${lavori.map(r=>`<span class="chip" style="font-size:15px;cursor:pointer" onclick="mRic('${r.id}')">${esc(r.descr)} ✎</span>`).join('')}</div>`;
+  document.getElementById('main').innerHTML=h;
+}
+function mRic(id,lavoro){
+  const r=id?ric(id):{codice:'',descr:'',per:[],prezzo:'',fornitore:'',dataPrezzo:oggi(),lavoro:!!lavoro,storico:[]};
+  const modelli=[...new Set(S.attrezzi.map(a=>a.modello).filter(Boolean).concat(r.per||[]))].sort((a,b)=>a.localeCompare(b,'it'));
+  if(r.lavoro){
+    apriM(`<h2>${id?'Modifica lavoro':'Nuovo lavoro'}</h2><p class="sub" style="font-size:14px">Un lavoro senza pezzo (es. affilatura): compare nella tendina, senza codice né prezzo.${id&&U(r.descr)==='REVISIONE TOTALE'?' <b>«Revisione totale» non si rinomina: è quella che fa comparire data e ore nella mattonella.</b>':''}</p>
+     <label class="l">Descrizione</label><input id="rDes" class="in" value="${esc(r.descr)}"${id&&U(r.descr)==='REVISIONE TOTALE'?' disabled':''}>
+     <div class="az">${id&&U(r.descr)!=='REVISIONE TOTALE'?`<button class="b d" onclick="eliminaRic('${id}')">Elimina</button>`:''}<span class="sp"></span><button class="b" onclick="chiudiM()">Annulla</button><button class="b p" style="font-size:17px" onclick="salvaRic('${id||''}',true)">💾 Salva</button></div>`);
+    return;
+  }
+  apriM(`<h2>${id?'Modifica ricambio':'Nuovo ricambio'}</h2>
+   <div class="g4">
+    <div><label class="l">Codice</label><input id="rCod" class="in mono" value="${esc(r.codice)}" placeholder="codice del produttore"></div>
+    <div style="grid-column:span 2"><label class="l">Descrizione</label><input id="rDes" class="in" value="${esc(r.descr)}" placeholder="es. Guscio inferiore Vinion"></div>
+    <div><label class="l">Prezzo €</label><input id="rPrz" class="in" inputmode="decimal" style="font-size:20px" value="${esc(String(r.prezzo??'').replace('.',','))}"></div>
+    <div><label class="l">Prezzo del</label><input id="rDat" type="date" class="in" value="${esc(r.dataPrezzo||oggi())}"></div>
+    <div><label class="l">Fornitore</label><input id="rFor" class="in" style="font-weight:500" value="${esc(r.fornitore||'')}"></div>
+   </div>
+   <label class="l" style="margin-top:12px">Va bene per <span style="font-weight:500;text-transform:none">(nessuna spunta = va bene per tutti)</span></label>
+   <div class="chk" id="rPer">${modelli.length?modelli.map(m=>`<label><input type="checkbox" value="${esc(m)}"${(r.per||[]).includes(m)?' checked':''}> ${esc(m)}</label>`).join(''):'<span class="sub">Inserisci prima gli attrezzi: qui compariranno i loro modelli.</span>'}</div>
+   ${(r.storico||[]).length?`<div class="sub" style="margin-top:10px">Prezzi precedenti: ${(r.storico||[]).map(s=>euro(s.prezzo)+' ('+dIT(s.data)+')').join(' · ')}</div>`:''}
+   <div class="az">${id?`<button class="b d" onclick="eliminaRic('${id}')">Elimina</button>`:''}<span class="sp"></span><button class="b" onclick="chiudiM()">Annulla</button><button class="b p" style="font-size:17px" onclick="salvaRic('${id||''}',false)">💾 Salva</button></div>`);
+}
+function salvaRic(id,lavoro){
+  const v=x=>{ const e=document.getElementById(x); return e?e.value.trim():''; };
+  const r=id?ric(id):null;
+  if(lavoro){
+    const d=U(v('rDes')||(r&&r.descr)); if(!d){ alert('Scrivi la descrizione.'); return; }
+    if(r){ r.descr=d; tocca(r); } else S.ricambi.push({id:nuovoId(),upd:Date.now(),lavoro:true,codice:'',descr:d,per:[],prezzo:'',fornitore:'',dataPrezzo:'',storico:[]});
+    salva(); chiudiM(); ridisegna(); return;
+  }
+  const o={codice:U(v('rCod')),descr:U(v('rDes')),prezzo:v('rPrz').replace(',','.'),dataPrezzo:v('rDat'),fornitore:U(v('rFor')),
+    per:[...document.querySelectorAll('#rPer input:checked')].map(x=>x.value)};
+  if(!o.descr){ alert('Scrivi la descrizione.'); return; }
+  if(o.prezzo!==''&&numP(o.prezzo)==null){ alert('Il prezzo non è un numero.'); return; }
+  if(o.codice&&S.ricambi.some(x=>x.id!==id&&U(x.codice)===o.codice)&&!confirm('Il codice '+o.codice+' c\'è già in un altro ricambio. Salvo lo stesso?'))return;
+  if(r){
+    if(numP(r.prezzo)!=null&&numP(o.prezzo)!==numP(r.prezzo)){ r.storico=r.storico||[]; r.storico.push({prezzo:numP(r.prezzo),data:r.dataPrezzo||''}); }
+    tocca(Object.assign(r,o));
+  } else S.ricambi.push(tocca(Object.assign({id:nuovoId(),lavoro:false,storico:[]},o)));
+  salva(); chiudiM(); ridisegna();
+}
+function eliminaRic(id){
+  const r=ric(id); if(!confirm('Elimino «'+r.descr+'» dal catalogo?\nLe manutenzioni già registrate restano come sono.'))return;
+  cancella('ricambi',id); salva(); chiudiM(); ridisegna();
+}
+function stampaListino(){
+  const q=U(cercaRic);
+  const l=S.ricambi.filter(r=>!r.lavoro&&(!q||U(r.codice).includes(q)||U(r.descr).includes(q)||(r.per||[]).some(m=>U(m).includes(q)))).sort((x,y)=>String(x.descr).localeCompare(String(y.descr),'it'));
+  const w=window.open('','_blank'); if(!w){ alert('Il browser ha bloccato la finestra: consenti i popup.'); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Lista ricambi</title><style>body{font-family:Arial,sans-serif;margin:18px}h1{font-size:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:7px;font-size:14px;text-align:left}th{background:#eee}.q{width:80px}</style></head><body>
+   <h1>Ordine ricambi attrezzi potatura · ${dIT(oggi())}</h1><table><thead><tr><th>Codice</th><th>Descrizione</th><th>Va bene per</th><th>Ultimo prezzo</th><th class="q">Q.tà</th></tr></thead><tbody>
+   ${l.map(r=>`<tr><td><b>${esc(r.codice)}</b></td><td>${esc(r.descr)}</td><td>${esc((r.per||[]).join(', ')||'tutti')}</td><td>${numP(r.prezzo)!=null?euro(numP(r.prezzo)):''}</td><td></td></tr>`).join('')}
+   </tbody></table><script>setTimeout(()=>print(),300)<\/script></body></html>`);
+  w.document.close();
+}
+/* ================= DATI ================= */
+function pDati(){
+  document.getElementById('main').innerHTML=`<h2>Dati</h2>
+   <div class="notice" style="margin-bottom:14px">${S.ultimoBackup?'Ultimo backup: <b>'+dIT(S.ultimoBackup)+'</b>. ':'<b>Non hai ancora fatto un backup.</b> '}${IMP.url?'I dati sono salvati in questo dispositivo <b>e sul foglio Google</b>. Fai lo stesso':'I dati sono salvati <b>in questo dispositivo</b> (iPhone o PC: ognuno ha i suoi). Fai'} ogni tanto <b>Scarica backup</b>: è il file che ti salva se il browser viene pulito o cambi computer.</div>
+   <div class="barra"><button class="b p" onclick="backup()">💾 Scarica backup</button>
+     <label class="b" style="cursor:pointer">📂 Ripristina da backup<input type="file" accept=".json,application/json" style="display:none" onchange="ripristina(this)"></label></div>
+   <h3>Tipi di attrezzo <span class="sub">(i gruppi delle mattonelle)</span></h3>
+   <div>${S.tipi.map((t,i)=>`<span class="chip" style="font-size:15px">${esc(t)} <a href="#" onclick="tipoTogli(${i});return false" title="togli">✕</a></span>`).join('')}</div>
+   <div class="barra" style="margin-top:8px"><input class="in" id="tNuovo" style="max-width:320px" placeholder="es. Legatrici"><button class="b" onclick="tipoAgg()">+ Aggiungi tipo</button></div>
+   <h3>Chi fa le manutenzioni</h3>
+   <div>${S.operatori.map((o,i)=>`<span class="chip" style="font-size:15px">${esc(o)} <a href="#" onclick="opTogli(${i});return false">✕</a></span>`).join('')||'<span class="sub">si riempie da solo con i nomi che scrivi</span>'}</div>
+   <h3 style="margin-top:22px">☁ Collegamento al foglio Google <span class="sub">(per avere gli stessi dati su iPhone e PC)</span></h3>
+   ${avvisoSync()}
+   <div class="g4" style="max-width:900px">
+     <div style="grid-column:span 2"><label class="l">Indirizzo dello script (finisce con /exec)</label><input id="impUrl" class="in" style="font-size:14px;font-weight:500;text-transform:none" value="${esc(IMP.url||'')}" placeholder="https://script.google.com/macros/s/.../exec"></div>
+     <div><label class="l">Chiave</label><input id="impKey" class="in" style="text-transform:none" value="${esc(IMP.chiave||'')}" placeholder="la stessa scritta nello script"></div>
+   </div>
+   <div class="barra" style="margin-top:8px"><button class="b p" onclick="impSalva()">Salva e prova collegamento</button>${IMP.url?'<button class="b" onclick="impTogli()">Scollega</button>':''}<button class="b" onclick="mostraScript()">Mostra lo script da incollare</button></div>
+   <p class="sub" style="margin-top:18px">${S.attrezzi.length} attrezzi · ${S.eventi.length} registrazioni · ${S.ricambi.filter(r=>!r.lavoro).length} ricambi</p>`;
+}
+function tipoAgg(){ const v=U(document.getElementById('tNuovo').value); if(!v)return; if(S.tipi.some(t=>U(t)===U(v))){ alert('C\'è già.'); return; } S.tipi.push(v); S.tipiUpd=Date.now(); salva(); pDati(); }
+function tipoTogli(i){ const t=S.tipi[i]; if(S.attrezzi.some(a=>a.tipo===t)){ alert('Ci sono attrezzi di tipo «'+t+'»: cambiane prima il tipo.'); return; } if(!confirm('Tolgo «'+t+'»?'))return; S.tipi.splice(i,1); S.tipiUpd=Date.now(); salva(); pDati(); }
+function opTogli(i){ S.operatori.splice(i,1); S.operatoriUpd=Date.now(); salva(); pDati(); }
+function backup(){
+  S.ultimoBackup=oggi(); salva();
+  const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='attrezzi_potatura_backup_'+oggi()+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+function ripristina(inp){
+  const f=inp.files&&inp.files[0]; if(!f)return;
+  const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result);
+      if(!d||!Array.isArray(d.attrezzi))throw new Error('non è un backup di questa app');
+      if(!confirm('Sostituisco i dati di adesso con quelli del backup ('+d.attrezzi.length+' attrezzi)?'))return;
+      localStorage.setItem(KEY,JSON.stringify(d)); carica(); const ora=Date.now(); ['attrezzi','eventi','ricambi'].forEach(k=>S[k].forEach(x=>x.upd=Math.max(x.upd||0,ora))); salva(); vai('attrezzi');
+    }catch(e){ alert('Non riesco a leggere il file: '+e.message); } };
+  rd.readAsText(f);
+}
+
+/* ================= ALLINEAMENTO CON IL FOGLIO GOOGLE =================
+   Ogni scheda ha la data dell'ultima modifica (upd): quando due dispositivi
+   si scambiano i dati vince la versione piu' recente, scheda per scheda.
+   Le cose eliminate restano ricordate (cancellati) per non farle ricomparire. */
+const SCRIPT_ATTESO='A1';
+let IMP={}; try{ IMP=JSON.parse(localStorage.getItem('ap_imp')||'{}')||{}; }catch(e){ IMP={}; }
+let tSync=null, inCorso=false, ancora=false, syncFalliti=0, scriptVers='';
+function unisci(a,b){
+  a=JSON.parse(JSON.stringify(a||{})); b=b||{};
+  const canc=Object.assign({},a.cancellati||{});
+  Object.keys(b.cancellati||{}).forEach(id=>{ if((b.cancellati[id]||0)>(canc[id]||0))canc[id]=b.cancellati[id]; });
+  ['attrezzi','eventi','ricambi'].forEach(k=>{
+    const m={}; (a[k]||[]).forEach(x=>m[x.id]=x);
+    (b[k]||[]).forEach(x=>{ if(!m[x.id]||(x.upd||0)>(m[x.id].upd||0))m[x.id]=x; });
+    a[k]=Object.values(m).filter(x=>!(canc[x.id]&&canc[x.id]>=(x.upd||0)));
+  });
+  a.cancellati=canc;
+  ['tipi','operatori'].forEach(f=>{ if((b[f+'Upd']||0)>(a[f+'Upd']||0)||!a[f]){ a[f]=b[f]; a[f+'Upd']=b[f+'Upd']; } });
+  return a;
+}
+function statoSync(cls,txt){ const b=document.getElementById('syncBtn'); if(!b)return; b.className='sync '+cls; document.getElementById('syncTxt').textContent=txt; }
+function pianificaSync(){ if(!IMP.url)return; clearTimeout(tSync); statoSync('lavora','Da inviare'); tSync=setTimeout(sincronizza,1500); }
+async function sincronizza(){
+  if(!IMP.url){ statoSync('','Solo su questo dispositivo'); return false; }
+  if(inCorso){ ancora=true; return false; }
+  inCorso=true; statoSync('lavora','Allineo…');
+  const inviato=JSON.stringify(S);
+  try{
+    const r=await fetch(IMP.url,{method:'POST',body:JSON.stringify({chiave:IMP.chiave||'',azione:'sync',dati:S})});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.errore||'risposta non valida');
+    if(j.versione)scriptVers=String(j.versione);
+    const locali={chiusi:S.chiusi,ultimoOp:S.ultimoOp,ultimoBackup:S.ultimoBackup,lavoriFatti:true,maiuscolo:true,v13:true};
+    const mod=JSON.stringify(S)!==inviato;
+    S=Object.assign(unisci(j.dati||{},mod?S:{}),locali);
+    salvaLocale(); syncFalliti=0;
+    const h=new Date(); statoSync('ok','Allineato '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0'));
+    if(!document.getElementById('modale').innerHTML&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))ridisegna();
+    return true;
+  }catch(e){
+    syncFalliti++; statoSync('err','Non allineato'); console.warn('sync',e); return false;
+  }finally{ inCorso=false; if(ancora){ ancora=false; pianificaSync(); } }
+}
+async function syncClic(){
+  if(!IMP.url){ vai('dati'); setTimeout(()=>{ const e=document.getElementById('impUrl'); if(e){ e.scrollIntoView({block:'center'}); e.focus(); } },50); return; }
+  const ok=await sincronizza(); alert(ok?'Dati allineati con il foglio Google.':'Allineamento non riuscito: controlla la rete. I dati restano salvi su questo dispositivo.');
+}
+function avvisoSync(){
+  if(!IMP.url)return '<div class="notice">Non collegato: i dati restano solo su questo dispositivo.</div>';
+  if(scriptVers&&scriptVers!==SCRIPT_ATTESO)return '<div class="allarme"><b>Lo script sul foglio è vecchio</b> ('+esc(scriptVers)+'): premi «Mostra lo script da incollare» e sostituiscilo.</div>';
+  if(syncFalliti>=3)return '<div class="allarme"><b>Il foglio Google non risponde.</b> I dati sono salvi qui, ma non si stanno scambiando. Controlla la rete o l\'indirizzo.</div>';
+  return '<div class="notice" style="background:#eef6ee;border-color:#9fd3b4;border-style:solid">Collegato: i dati si allineano da soli ogni volta che salvi e quando riapri l\'app.</div>';
+}
+async function impSalva(){
+  const url=document.getElementById('impUrl').value.trim(), chiave=document.getElementById('impKey').value.trim();
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){ alert('L\'indirizzo deve iniziare con https://script.google.com/ e finire con /exec'); return; }
+  if(!chiave){ alert('Scrivi la chiave, la stessa che hai messo nello script.'); return; }
+  IMP={url,chiave}; try{ localStorage.setItem('ap_imp',JSON.stringify(IMP)); }catch(e){}
+  const ok=await sincronizza();
+  alert(ok?'Collegamento riuscito: i dati di questo dispositivo e quelli del foglio sono stati uniti.':'Collegamento NON riuscito. Controlla indirizzo e chiave (devono essere uguali a quelli dello script).');
+  pDati();
+}
+function impTogli(){ if(!confirm('Scollego questo dispositivo dal foglio Google? I dati restano qui.'))return; IMP={}; try{ localStorage.removeItem('ap_imp'); }catch(e){} statoSync('','Solo su questo dispositivo'); pDati(); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&IMP.url)sincronizza(); });
+function mostraScript(){
+  apriM(`<h2>Script da incollare nel foglio Google</h2>
+   <p style="font-size:15px">Copia tutto, incollalo in <b>Estensioni → Apps Script</b> del foglio «Attrezzi potatura» al posto di quello che c'è, e <b>cambia la CHIAVE</b> nella terza riga con una parola tua.</p>
+   <textarea id="scriptTxt" class="in" style="height:300px;font-family:Consolas,monospace;font-size:12px;font-weight:400;text-transform:none" readonly>${esc(SCRIPT_GS)}</textarea>
+   <div class="az"><span class="sp"></span><button class="b" onclick="chiudiM()">Chiudi</button><button class="b p" onclick="copiaScript()">📋 Copia lo script</button></div>`);
+}
+function copiaScript(){
+  const e=document.getElementById('scriptTxt'); e.select();
+  const fatto=()=>alert('Script copiato. Ora incollalo in Apps Script (Ctrl+V).');
+  if(navigator.clipboard)navigator.clipboard.writeText(SCRIPT_GS).then(fatto,()=>{ document.execCommand('copy'); fatto(); }); else { document.execCommand('copy'); fatto(); }
+}
+const SCRIPT_GS=String.raw`// Attrezzi potatura - collegamento al foglio Google - A1
+var VERSIONE = 'A1';
+var CHIAVE = 'cambia-questa-chiave';   // scrivi una parola tua e mettila uguale nell'app
+var PEZZO = 40000;                      // sotto il limite di 50.000 caratteri per cella
+
+function doPost(e) {
+  try {
+    var req = JSON.parse(e.postData.contents);
+    if (req.chiave !== CHIAVE) return risposta({ ok: false, errore: 'Chiave errata' });
+    var lock = LockService.getScriptLock();
+    lock.waitLock(25000);
+    try {
+      var ss = SpreadsheetApp.getActiveSpreadsheet();
+      var unito = unisci(leggiDati(ss), req.dati || {});
+      scriviDati(ss, unito);
+      try { scriviLeggibili(ss, unito); } catch (x) {}
+      return risposta({ ok: true, dati: unito, versione: VERSIONE });
+    } finally { lock.releaseLock(); }
+  } catch (err) {
+    return risposta({ ok: false, errore: String(err) });
+  }
+}
+function doGet(e) {
+  return ContentService.createTextOutput('Attrezzi potatura: script attivo (' + VERSIONE + ')');
+}
+function risposta(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function foglio(ss, nome) { return ss.getSheetByName(nome) || ss.insertSheet(nome); }
+function leggiDati(ss) {
+  var sh = foglio(ss, '_dati');
+  var n = sh.getLastRow();
+  if (n < 1) return {};
+  var v = sh.getRange(1, 1, n, 1).getDisplayValues();
+  var t = '';
+  for (var i = 0; i < v.length; i++) t += String(v[i][0]).substring(1);
+  if (!t) return {};
+  try { return JSON.parse(t); } catch (e) { throw new Error('Dati del foglio illeggibili: non sovrascrivo nulla'); }
+}
+function scriviDati(ss, dati) {
+  var sh = foglio(ss, '_dati');
+  var t = JSON.stringify(dati);
+  var pezzi = [];
+  for (var i = 0; i < t.length; i += PEZZO) pezzi.push(['x' + t.substring(i, i + PEZZO)]);
+  sh.clearContents();
+  var r = sh.getRange(1, 1, pezzi.length, 1);
+  r.setNumberFormat('@');
+  r.setValues(pezzi);
+}
+function unisci(a, b) {
+  a = JSON.parse(JSON.stringify(a || {})); b = b || {};
+  var canc = {}, id;
+  for (id in (a.cancellati || {})) canc[id] = a.cancellati[id];
+  for (id in (b.cancellati || {})) if ((b.cancellati[id] || 0) > (canc[id] || 0)) canc[id] = b.cancellati[id];
+  ['attrezzi', 'eventi', 'ricambi'].forEach(function (k) {
+    var m = {};
+    (a[k] || []).forEach(function (x) { m[x.id] = x; });
+    (b[k] || []).forEach(function (x) { if (!m[x.id] || (x.upd || 0) > (m[x.id].upd || 0)) m[x.id] = x; });
+    a[k] = Object.keys(m).map(function (i) { return m[i]; }).filter(function (x) { return !(canc[x.id] && canc[x.id] >= (x.upd || 0)); });
+  });
+  a.cancellati = canc;
+  ['tipi', 'operatori'].forEach(function (f) {
+    if ((b[f + 'Upd'] || 0) > (a[f + 'Upd'] || 0) || !a[f]) { a[f] = b[f]; a[f + 'Upd'] = b[f + 'Upd']; }
+  });
+  return a;
+}
+// Fogli da guardare a occhio (vengono riscritti ogni volta: non modificarli a mano)
+function scriviLeggibili(ss, d) {
+  var att = {}; (d.attrezzi || []).forEach(function (a) { att[a.id] = a; });
+  var tabella = function (nome, testa, righe) {
+    var sh = foglio(ss, nome); sh.clearContents();
+    var tutte = [testa].concat(righe);
+    sh.getRange(1, 1, tutte.length, testa.length).setValues(tutte);
+    sh.getRange(1, 1, 1, testa.length).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  };
+  tabella('Attrezzi', ['Tipo', 'Codice', 'Modello', 'N° interno', 'Matricola', 'Note', 'Dismesso'],
+    (d.attrezzi || []).map(function (a) { return [a.tipo || '', a.codice || '', a.modello || '', a.numero || '', a.matricola || '', a.note || '', a.archiviato ? 'SI' : '']; }));
+  var man = [];
+  (d.eventi || []).slice().sort(function (x, y) { return String(y.data).localeCompare(String(x.data)); }).forEach(function (e) {
+    var a = att[e.attrezzoId] || {};
+    if (e.tipo !== 'man') { man.push([e.data, a.codice || '', a.modello || '', e.ore || '', e.tipo === 'inizio' ? 'INIZIO CAMPAGNA' : 'FINE CAMPAGNA', '', '', '', '', e.chi || '', e.note || '']); return; }
+    (e.righe || []).forEach(function (r) {
+      var q = Number(r.qta) || 0, p = Number(r.prezzo) || 0;
+      man.push([e.data, a.codice || '', a.modello || '', e.ore || '', r.descr || '', r.codice || '', q || '', p || '', (q * p) || '', e.chi || '', e.note || '']);
+    });
+  });
+  tabella('Manutenzioni', ['Data', 'Codice', 'Modello', 'Ore', 'Voce', 'Codice ricambio', 'Q.tà', 'Prezzo', 'Totale', 'Chi', 'Note'], man);
+  tabella('Ricambi', ['Codice', 'Descrizione', 'Va bene per', 'Prezzo', 'Fornitore', 'Prezzo del'],
+    (d.ricambi || []).filter(function (r) { return !r.lavoro; }).map(function (r) { return [r.codice || '', r.descr || '', (r.per || []).join(', ') || 'TUTTI', Number(r.prezzo) || '', r.fornitore || '', r.dataPrezzo || '']; }));
+}
+`;
+
+/* ================= AVVIO ================= */
+carica();
+try{ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist(); }catch(e){}
+let p0='attrezzi'; try{ p0=localStorage.getItem('ap_pagina')||'attrezzi'; }catch(e){}
+vai(p0==='scheda'?'attrezzi':p0);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape')chiudiM(); });
+if(IMP.url){ statoSync('lavora','Allineo…'); sincronizza(); }
+</script>
+</body>
+</html>
